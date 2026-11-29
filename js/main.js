@@ -8,7 +8,13 @@
   /* ---------------------------------- state ---------------------------------- */
   const app = (KK.app = {});
   app.settings = Object.assign({ music: 0.5, sfx: 0.8, lang: 'en', showKb: true, currency: 'usd', vsDiff: 'medium' }, KK.store.get('settings', {}));
-  app.run = { total: 0, levelStart: 0 };
+  app.run = { total: 0, levelStart: 0, unposted: 0 }; // unposted: a new best total not yet in the feed
+  // the run is over (game over, or you left the game screen): its best goes to your feed
+  app.postBest = () => {
+    const t = app.run.unposted;
+    app.run.unposted = 0;
+    if (t > 0) KK.feed.activity('best', { total: t });
+  };
   app.screen = 'title';
   app.user = null;
 
@@ -328,6 +334,7 @@
     if (!app.user) name = 'title'; // everything past the home page needs an account
     // leaving a match against a person between rounds still ends it
     if (PLAY_SCREENS[app.screen] && name !== app.screen && (KK.game.isRunning() || KK.game.mode() === 'pvp' || KK.game.mode() === 'party')) KK.game.quit();
+    if (app.screen === 'game' && name !== 'game') app.postBest(); // left after a cleared level
     if (app.screen === 'lobby' && name !== 'lobby') KK.online.leftLobby();
     // the keyboards screen and a friend's page preview other boards' sound; leaving
     // them restores yours

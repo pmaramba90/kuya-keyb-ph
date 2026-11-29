@@ -958,8 +958,10 @@
     const newTotalBest = total > (prog.bestTotal || 0);
     if (newTotalBest) prog.bestTotal = total;
     if (survived) prog.unlocked = Math.max(prog.unlocked, run.level + 1);
-    // your friends' feeds (a new personal best, when the run ends) and this week's board
-    if (!survived && newTotalBest && total > 0) KK.feed.activity('best', { total });
+    // your friends' feeds (a new personal best, once the run ends: now on a game over, or
+    // when you leave the game screen after a cleared level) and this week's board
+    if (newTotalBest) KK.app.run.unposted = total;
+    if (!survived) KK.app.postBest();
     KK.feed.stat('solo', total);
     if (newTotalBest) KK.feed.saveBest(total); // the all-time high scores
     KK.app.saveProgress();
